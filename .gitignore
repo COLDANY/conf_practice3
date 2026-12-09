@@ -428,6 +428,7 @@ __pycache__/
 *.pyc
 *.bin
 /dump.json
+/vector[123].json
 .vscode/
 .venv/
 .idea/
