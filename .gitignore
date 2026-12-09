@@ -427,6 +427,7 @@ FodyWeavers.xsd
 __pycache__/
 *.pyc
 *.bin
+/dump.json
 .vscode/
 .venv/
 .idea/
