@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from src.assembler import assemble, parse_command
+from src.assembler import assemble, encode_command, parse_command
 
 
 class AssemblerTests(unittest.TestCase):
@@ -12,6 +12,16 @@ class AssemblerTests(unittest.TestCase):
             {"A": 16, "B": 7, "C": 13},
             {"A": 37, "B": 1, "C": 47, "D": 22},
             {"A": 56, "B": 8, "C": 27, "D": 121},
+        ])
+
+    def test_machine_code(self):
+        path = Path(__file__).with_name("program.csv")
+        commands = [encode_command(fields) for fields in assemble(path)]
+        self.assertEqual(commands, [
+            bytes.fromhex("C8 06 17 00 00"),
+            bytes.fromhex("90 D3 00 00 00"),
+            bytes.fromhex("A5 F0 02 58 00"),
+            bytes.fromhex("38 B4 F3 00 00"),
         ])
 
     def test_invalid_commands(self):

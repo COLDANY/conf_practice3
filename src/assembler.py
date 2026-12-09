@@ -1,8 +1,8 @@
 import argparse
 import csv
+from pathlib import Path
 
 
-# Для каждой команды храним код A и размеры полей B, C, D в битах.
 COMMANDS = {
     "LOAD": (72, (5, 21)),
     "READ": (16, (5, 5)),
@@ -45,23 +45,34 @@ def assemble(path):
     return program
 
 
+def encode_command(fields):
+    word = fields["A"] | (fields["B"] << 7) | (fields["C"] << 12)
+    if "D" in fields:
+        shift = 26 if fields["A"] == COMMANDS["WRITE"][0] else 17
+        word |= fields["D"] << shift
+    return word.to_bytes(5, "little")
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Ассемблер УВМ,py вариант 27")
-    parser.add_argument("source", help="Исходная программа CSV")
-    parser.add_argument("output", help="Путь к бинарному файлу для этапа 2")
-    parser.add_argument("--test", action="store_true", help="Показать поля")
+    parser = argparse.ArgumentParser(description="Ассемблер УВМ, вариант 27")
+    parser.add_argument("source", type=Path, help="Исходная программа CSV")
+    parser.add_argument("output", type=Path, help="Двоичный файл результата")
+    parser.add_argument("--test", action="store_true", help="Показать байты")
     args = parser.parse_args()
 
     try:
         program = assemble(args.source)
+        if args.output.exists() and args.source.samefile(args.output):
+            parser.error("Укажи разные файлы для исходника и результата")
+        commands = [encode_command(fields) for fields in program]
+        size = args.output.write_bytes(b"".join(commands))
     except (OSError, ValueError) as error:
         parser.error(str(error))
 
     if args.test:
-        for command in program:
-            print(", ".join(f"{k}={v}" for k, v in command.items()))
-    else:
-        print(f"Разобрано команд — {len(program)}. Запись файла на этапе 2.")
+        for command in commands:
+            print(", ".join(f"0x{byte:02X}" for byte in command))
+    print(f"Размер файла в байтах — {size}")
 
 
 if __name__ == "__main__":
