@@ -42,8 +42,8 @@ def execute(program):
         elif name == "WRITE":
             address = registers[fields["D"]] + c
             memory[address] = registers[b]
-        else:
-            raise ValueError(f"Команда {name} относится к этапу 4")
+        elif name == "POW":
+            memory[fields["D"]] = pow(registers[c], registers[b])
     return memory
 
 
