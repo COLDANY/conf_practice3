@@ -3,13 +3,13 @@ import json
 from pathlib import Path
 
 if __package__:
-    from .assembler import COMMANDS
+    from .assembler import COMMANDS, COMMAND_SIZE
 else:
-    from assembler import COMMANDS
+    from assembler import COMMANDS, COMMAND_SIZE
 
 
 def decode_command(data):
-    if len(data) != 5:
+    if len(data) != COMMAND_SIZE:
         raise ValueError("Неполная команда в конце файла")
 
     word = int.from_bytes(data, "little")
@@ -29,8 +29,8 @@ def execute(program):
     registers = [0] * 32
     memory = {}
 
-    for offset in range(0, len(program), 5):
-        name, fields = decode_command(program[offset:offset + 5])
+    for offset in range(0, len(program), COMMAND_SIZE):
+        name, fields = decode_command(program[offset:offset + COMMAND_SIZE])
         b = fields["B"]
         c = fields["C"]
 

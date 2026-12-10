@@ -3,6 +3,7 @@ import csv
 from pathlib import Path
 
 
+COMMAND_SIZE = 5
 COMMANDS = {
     "LOAD": (72, (5, 21)),
     "READ": (16, (5, 5)),
@@ -50,7 +51,7 @@ def encode_command(fields):
     if "D" in fields:
         shift = 26 if fields["A"] == COMMANDS["WRITE"][0] else 17
         word |= fields["D"] << shift
-    return word.to_bytes(5, "little")
+    return word.to_bytes(COMMAND_SIZE, "little")
 
 
 def main():
